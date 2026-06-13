@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Módulo de salidas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light pt-5">
+
+<div class="container" style="max-width: 1000px;">
+    <div class="bg-white p-4 p-md-5 rounded shadow-sm">
+
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <h2 class="fw-bold mb-0 text-dark">Módulo de salidas</h2>
+            <a th:href="@{/home}" class="btn btn-outline-primary fw-bold">Volver</a>
+        </div>
+
+        <p class="text-secondary fs-5 mb-4">Ingresa la cantidad y selecciona Salida de mercancía.</p>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${exito}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle mt-2">
+                <thead class="table-dark">
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Nombre del Producto</th>
+                    <th scope="col" class="text-center">Stock Actual</th>
+                    <th scope="col" class="text-center">Acción Rápida</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(productosActivos)}">
+                    <td colspan="4" class="text-center text-muted py-4">No hay productos activos en este momento.</td>
+                </tr>
+
+                <tr th:each="prod : ${productosActivos}">
+                    <td class="fw-bold text-secondary" th:text="${prod.idProducto}"></td>
+                    <td class="fw-bold" th:text="${prod.nombreProducto}"></td>
+
+                    <td class="text-center fs-5 fw-bold"
+                        th:classappend="${prod.cantidad == 0} ? 'text-muted' : 'text-dark'"
+                        th:text="${prod.cantidad} + ' unidades'"></td>
+
+                    <td class="text-center">
+                        <form th:action="@{/movimientos/salida}" method="post" class="d-flex justify-content-center gap-2">
+                            <input type="hidden" name="idProducto" th:value="${prod.idProducto}">
+
+                            <input type="number" name="cantidad" class="form-control" placeholder="Cant." required
+                                   min="1" style="width: 90px;" th:disabled="${prod.cantidad == 0}">
+
+                            <button type="submit" name="tipoMovimiento" value="SALIDA" class="btn btn-warning fw-bold text-dark"
+                                    th:disabled="${prod.cantidad == 0}">Sacar</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

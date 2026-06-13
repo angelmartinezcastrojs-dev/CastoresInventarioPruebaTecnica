@@ -1,47 +1,46 @@
 package com.DesTiCastores.inventario.controller;
 
-import com.DesTiCastores.inventario.model.Movimiento;
-import com.DesTiCastores.inventario.model.Producto;
-import com.DesTiCastores.inventario.model.Usuario;
-import com.DesTiCastores.inventario.repository.MovimientoRepository;
-import com.DesTiCastores.inventario.repository.ProductoRepository;
-import com.DesTiCastores.inventario.repository.UsuarioRepository;
 import com.DesTiCastores.inventario.service.MovimientoService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.DesTiCastores.inventario.service.ProductoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
-@RestController
-@RequestMapping("/api/v1/movimientos")
-@CrossOrigin("*")
+@Controller
+@RequestMapping("/movimientos")
+@RequiredArgsConstructor
 public class MovimientoController {
 
-    @Autowired
-    private MovimientoService movimientoService;
+    private final MovimientoService movimientoService;
+    private final ProductoService productoService;
 
     @GetMapping
-    public List<Movimiento> obtenerHistorial(@RequestParam(required = false) String tipo) {
-        return movimientoService.obtenerHistorial(tipo);
+    public String verPantallaMovimientos(Model model) {
+        model.addAttribute("productosActivos", productoService.listarActivos());
+        return "movimientos";
     }
 
-    @PostMapping
-    public ResponseEntity<?> registrarMovimiento(
+    @PostMapping("/salida")
+    public String procesarMovimiento(
             @RequestParam Integer idProducto,
-            @RequestParam Integer idUsuario,
-            @RequestParam String tipoMovimiento,
-            @RequestParam Integer cantidad) {
+            @RequestParam Integer cantidad,
+            @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes redirectAttrs) {
 
         try {
-            // El Service hace todo el trabajo pesado
-            Movimiento nuevoMovimiento = movimientoService.registrarMovimiento(idProducto, idUsuario, tipoMovimiento, cantidad);
-            return ResponseEntity.ok(nuevoMovimiento); // Código 200 OK
-
+            movimientoService.registrarTransaccion(idProducto, userDetails.getUsername(), "SALIDA", cantidad);
+            redirectAttrs.addFlashAttribute("exito", "Salida registrada correctamente.");
         } catch (RuntimeException e) {
-            // Si falta inventario o el tipo está mal, mandamos el mensaje de error del Service
-            return ResponseEntity.badRequest().body(e.getMessage()); // Código 400 Bad Request
+            redirectAttrs.addFlashAttribute("error", e.getMessage());
         }
+
+        return "redirect:/movimientos";
     }
 }

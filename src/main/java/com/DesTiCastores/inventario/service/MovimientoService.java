@@ -6,22 +6,23 @@ import com.DesTiCastores.inventario.model.Usuario;
 import com.DesTiCastores.inventario.repository.MovimientoRepository;
 import com.DesTiCastores.inventario.repository.ProductoRepository;
 import com.DesTiCastores.inventario.repository.UsuarioRepository;
+import com.DesTiCastores.inventario.exception.ResourceNotFoundException;
+import com.DesTiCastores.inventario.exception.InsufficientStockException;
+import com.DesTiCastores.inventario.exception.InvalidMovementException;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class MovimientoService {
 
-    @Autowired
-    private MovimientoRepository movimientoRepository;
-    @Autowired
-    private ProductoRepository productoRepository;
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final MovimientoRepository movimientoRepository;
+    private final ProductoRepository productoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public List<Movimiento> obtenerHistorial(String tipo) {
         if (tipo != null && !tipo.isEmpty()) {
@@ -31,36 +32,44 @@ public class MovimientoService {
     }
 
     @Transactional
-    public Movimiento registrarMovimiento(Integer idProducto, Integer idUsuario, String tipoMovimiento, Integer cantidad) {
+    public void registrarTransaccion(Integer idProducto, String correoUsuario, String tipo, Integer cantidad) {
+        if (cantidad <= 0) {
+            throw new InvalidMovementException("La cantidad debe ser mayor a cero.");
+        }
 
         Producto producto = productoRepository.findById(idProducto)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con ID: " + idProducto));
 
-        Usuario usuario = usuarioRepository.findById(idUsuario)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Usuario usuario = usuarioRepository.findByCorreo(correoUsuario)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con correo: " + correoUsuario));
 
-        // Validaciones de negocio
-        if (tipoMovimiento.equalsIgnoreCase("Salida")) {
+        if (tipo.equalsIgnoreCase("SALIDA")) {
             if (producto.getCantidad() < cantidad) {
-                throw new RuntimeException("Error: No puedes sacar " + cantidad + ". Solo hay " + producto.getCantidad() + " disponibles.");
+                throw new InsufficientStockException("Stock insuficiente. Disponible: " + producto.getCantidad() + ", Solicitado: " + cantidad);
             }
             producto.setCantidad(producto.getCantidad() - cantidad);
-
-        } else if (tipoMovimiento.equalsIgnoreCase("Entrada")) {
+        } else if (tipo.equalsIgnoreCase("ENTRADA")) {
             producto.setCantidad(producto.getCantidad() + cantidad);
         } else {
-            throw new RuntimeException("Tipo de movimiento inválido. Usa 'Entrada' o 'Salida'.");
+            throw new InvalidMovementException("Tipo de movimiento no válido: " + tipo);
         }
 
         productoRepository.save(producto);
 
-        Movimiento mov = new Movimiento();
-        mov.setProducto(producto);
-        mov.setUsuario(usuario);
-        mov.setTipoMovimiento(tipoMovimiento);
-        mov.setCantidadMovida(cantidad);
-        mov.setFechaHora(LocalDateTime.now());
+        Movimiento historial = new Movimiento();
+        historial.setProducto(producto);
+        historial.setUsuario(usuario);
+        historial.setTipoMovimiento(tipo.toUpperCase());
+        historial.setCantidadMovida(cantidad);
+        historial.setFechaHora(LocalDateTime.now());
 
-        return movimientoRepository.save(mov);
+        movimientoRepository.save(historial);
+    }
+
+    public List<Movimiento> obtenerHistorialFiltrado(String filtro) {
+        if (filtro == null || filtro.isEmpty() || filtro.equalsIgnoreCase("TODOS")) {
+            return movimientoRepository.obtenerTodosOrdenados();
+        }
+        return movimientoRepository.obtenerPorTipoOrdenados(filtro.toUpperCase());
     }
 }
