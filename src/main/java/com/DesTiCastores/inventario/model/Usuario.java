@@ -13,7 +13,8 @@ import lombok.NoArgsConstructor;
 public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer idUsuarios;
+    @Column(name = "idUsuarios")
+    private Integer idUsuario;
 
     @Column(length = 100)
     private String nombre;
@@ -21,7 +22,7 @@ public class Usuario {
     @Column(length = 50)
     private String correo;
 
-    @Column(length = 25)
+    @Column(name = "contrasena", length = 255, nullable = false)
     private String contrasena;
 
     private Integer estatus;

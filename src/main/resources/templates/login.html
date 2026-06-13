@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Control de Almacén - Iniciar Sesión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center vh-100">
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4 p-sm-5">
+
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-dark">Control de Inventario</h2>
+                        <p class="text-secondary small">Ingresa tus credenciales para continuar</p>
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        Correo o contraseña incorrectos, o usuario inactivo.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <div th:if="${param.logout}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        Sesión cerrada correctamente.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="correo" class="form-label fw-bold text-secondary">Correo Electrónico:</label>
+                            <input type="email" id="correo" name="correo" class="form-control form-control-lg" required placeholder="usuario@empresa.com">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="contrasena" class="form-label fw-bold text-secondary">Contraseña:</label>
+                            <input type="password" id="contrasena" name="contrasena" class="form-control form-control-lg" required placeholder="********">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2 fs-5">
+                            Entrar al Sistema
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
