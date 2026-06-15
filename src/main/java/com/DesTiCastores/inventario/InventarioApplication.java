@@ -10,10 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import lombok.extern.slf4j.Slf4j;
-
 @SpringBootApplication
-@Slf4j
 public class InventarioApplication {
 
 	public static void main(String[] args) {
@@ -27,6 +24,8 @@ public class InventarioApplication {
 			PasswordEncoder passwordEncoder) {
 
 		return args -> {
+			// Si la base de datos está vacía, creamos los roles y usuarios por defecto.
+			// Esto evita tener que correr scripts SQL manuales en ambientes de desarrollo y QA locales.
 			if (rolRepository.count() == 0) {
 
 				Rol rolAdmin = new Rol();
@@ -53,7 +52,7 @@ public class InventarioApplication {
 				almacenista.setRol(rolAlmacenista);
 				usuarioRepository.save(almacenista);
 
-				log.info("Usuarios iniciales de prueba (ADMIN y ALMACENISTA) creados correctamente.");
+				System.out.println("Usuarios iniciales de prueba (ADMIN y ALMACENISTA) creados correctamente.");
 			}
 		};
 	}

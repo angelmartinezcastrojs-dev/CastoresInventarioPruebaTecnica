@@ -14,8 +14,10 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // TODO: A futuro, si la app móvil necesita consumir esta API, hay que revisar si separamos la config para soportar JWT y deshabilitar CSRF. Por ahora sesiones clásicas bastan.
         http
                 .authorizeHttpRequests(auth -> auth
+                        // Permitimos css/js libremente para que la pantalla de login no pierda estilos si el usuario no ha iniciado sesión
                         .requestMatchers("/login", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/historial/**").hasRole("ADMIN")
                         .requestMatchers("/inventario/agregar", "/inventario/entrada", "/inventario/cambiar-estatus").hasRole("ADMIN")

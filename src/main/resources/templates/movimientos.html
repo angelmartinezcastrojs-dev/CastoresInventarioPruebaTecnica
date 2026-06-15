@@ -38,7 +38,8 @@
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(productosActivos)}">
-                    <td colspan="4" class="text-center text-muted py-4">No hay productos activos en este momento.</td>
+                    <!-- Mensaje descriptivo indicando al almacenista qué hacer si no ve productos -->
+                    <td colspan="4" class="text-center text-muted py-4">No encontramos ningún producto activo disponible para salida en este momento. Si crees que es un error, por favor contacta a un administrador para revisar el estatus del catálogo.</td>
                 </tr>
 
                 <tr th:each="prod : ${productosActivos}">
@@ -50,6 +51,7 @@
                         th:text="${prod.cantidad} + ' unidades'"></td>
 
                     <td class="text-center">
+                        <!-- Deshabilitamos el input y el botón de salida si el stock del producto está en cero para evitar peticiones sin sentido al servidor. -->
                         <form th:action="@{/movimientos/salida}" method="post" class="d-flex justify-content-center gap-2">
                             <input type="hidden" name="idProducto" th:value="${prod.idProducto}">
 

@@ -3,7 +3,7 @@ package com.DesTiCastores.inventario.controller;
 import com.DesTiCastores.inventario.model.Producto;
 import com.DesTiCastores.inventario.service.MovimientoService;
 import com.DesTiCastores.inventario.service.ProductoService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -17,11 +17,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/inventario")
-@RequiredArgsConstructor
 public class ProductoController {
 
-    private final ProductoService productoService;
-    private final MovimientoService movimientoService;
+    @Autowired
+    private ProductoService productoService;
+    @Autowired
+    private MovimientoService movimientoService;
 
     @GetMapping
     public String verInventario(Model model) {
@@ -47,6 +48,7 @@ public class ProductoController {
             movimientoService.registrarTransaccion(idProducto, userDetails.getUsername(), "ENTRADA", cantidad);
             redirectAttrs.addFlashAttribute("exito", "Entrada de producto registrada en el historial.");
         } catch (RuntimeException e) {
+            System.err.println("No se pudo registrar la entrada de mercancía para el producto ID " + idProducto + ". Detalle del error: " + e.getMessage());
             redirectAttrs.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/inventario";

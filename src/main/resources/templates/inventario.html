@@ -56,6 +56,7 @@
                 </tr>
                 </thead>
                 <tbody>
+                <!-- se aplica la clase 'table-secondary text-muted' si el producto está inactivo para que visualmente se note que está de baja -->
                 <tr th:each="prod : ${productos}" th:classappend="${prod.estatus == 0} ? 'table-secondary text-muted' : ''">
                     <td class="fw-bold text-secondary" th:text="${prod.idProducto}"></td>
                     <td class="fw-bold" th:text="${prod.nombreProducto}"></td>
@@ -88,7 +89,7 @@
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(productos)}">
-                    <td colspan="7" class="text-center text-muted py-4">No hay productos registrados.</td>
+                    <td colspan="7" class="text-center text-muted py-4">No se pudo encontrar ningún producto en el inventario. Intenta registrar uno nuevo en el formulario de arriba.</td>
                 </tr>
                 </tbody>
             </table>

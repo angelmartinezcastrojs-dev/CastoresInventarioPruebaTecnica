@@ -2,7 +2,7 @@ package com.DesTiCastores.inventario.controller;
 
 import com.DesTiCastores.inventario.service.MovimientoService;
 import com.DesTiCastores.inventario.service.ProductoService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -15,11 +15,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/movimientos")
-@RequiredArgsConstructor
 public class MovimientoController {
 
-    private final MovimientoService movimientoService;
-    private final ProductoService productoService;
+    @Autowired
+    private MovimientoService movimientoService;
+    @Autowired
+    private ProductoService productoService;
 
     @GetMapping
     public String verPantallaMovimientos(Model model) {
@@ -38,6 +39,7 @@ public class MovimientoController {
             movimientoService.registrarTransaccion(idProducto, userDetails.getUsername(), "SALIDA", cantidad);
             redirectAttrs.addFlashAttribute("exito", "Salida registrada correctamente.");
         } catch (RuntimeException e) {
+            System.err.println("Falló el registro de salida del producto ID " + idProducto + " por parte del usuario " + userDetails.getUsername() + ". Razón: " + e.getMessage());
             redirectAttrs.addFlashAttribute("error", e.getMessage());
         }
 
