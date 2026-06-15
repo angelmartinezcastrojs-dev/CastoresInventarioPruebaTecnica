@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mysql:9.7.0
+    container_name: mysql-inventario
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: inventario_db
+      MYSQL_USER: tu_usuario_docker
+      MYSQL_PASSWORD: tu_contrasena_docker
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  app-inventario:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: backend-inventario
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/inventario_db?serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: tu_usuario_docker
+      SPRING_DATASOURCE_PASSWORD: tu_contrasena_docker
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+volumes:
+  mysql_data:
