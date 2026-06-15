@@ -1,86 +1,116 @@
-# Proyecto de Gestión de Inventario para grupo Castores
+# Sistema de Gestión de Inventario - Grupo Castores
 
-
-## Tecnologías y Herramientas
-
-*   **IDE utilizado:** IntelliJ IDEA
-*   **Lenguaje de programación:** Java 17
-*   **DBMS:** MySQL 9.7.0 LTS 
-*   **DOCKER** V 29.2.0
-*   **Framework:** Spring Boot 4.1.0
+Este proyecto es una aplicación web para el control de inventario desarrollada para el Grupo Castores. Está construida utilizando **Spring Boot**, **Spring Security**, **Thymeleaf** para las vistas dinámicas, y **MySQL** como motor de base de datos.
 
 ---
 
-## Pasos para correr la aplicación
+##  Tecnologías y Requisitos Previos
 
-Sigue estos pasos para configurar y ejecutar el proyecto en tu entorno local:
+Antes de comenzar, asegúrate de tener instalado lo siguiente:
 
-###  Configuración de la Base de Datos
-1.  Tener **MySQL** instalado y corriendo.
-    
-   * o puedes crear y correr en docker 
-        ```properties
-       docker run --name mysql-inventario \
-       -p 3306:3306 \
-       -e MYSQL_ROOT_PASSWORD=root \
-       -e MYSQL_DATABASE=inventario_db \
-       -e MYSQL_USER=tu_usuario_docker \
-       -e MYSQL_PASSWORD=tu_contrasena_docker \
-       -d mysql:9.7.0
-       ```
+- **Java Development Kit (JDK):** Versión 17 (Ej. Eclipse Temurin, Oracle JDK, etc.)
+- **Maven:** Versión 3.8 o superior (opcional, ya que el proyecto incluye el Maven Wrapper `mvnw` y `mvnw.cmd`).
+- **Base de Datos:** MySQL (Local, en la nube, o a través de Docker).
+- **Docker & Docker Compose:** Opcional (pero altamente recomendado para una ejecución rápida y sin configuraciones complejas).
+- **IDE Recomendado:** IntelliJ IDEA o VS Code (con la extensión de Java Pack).
 
-2.  Crea una base de datos llamada `inventario_db`.
-    *   Puedes usar el script qu esta en `SCRIPTS/inventario_db.sql` para crear la base de datos, o correr el proyecto, que ya esta configurado con Hibernate que está configurado para actualizar las tablas automáticamente (`spring.jpa.hibernate.ddl-auto=update`).
-3.  Verifica las credenciales en el archivo `src/main/resources/application.properties`:
-    ```properties
-    spring.datasource.url=jdbc:mysql://localhost:3306/inventario_db
-    spring.datasource.username=usuario
-    spring.datasource.password=contrasena
+---
+
+## Cómo correr el proyecto
+
+Tienes **dos opciones** principales para ejecutar este proyecto en tu entorno local. Elige la que mejor se adapte a tus herramientas:
+
+### Opción 1: Ejecución Rápida con Docker Compose (Recomendada)
+Esta opción levantará de manera automática tanto el servidor de base de datos MySQL como el backend de la aplicación Spring Boot en contenedores aislados, comunicados entre sí.
+
+1. **Requisitos:** Asegúrate de tener Docker corriendo en tu sistema.
+2. **Ejecutar contenedores:** Abre tu terminal en la raíz del proyecto y ejecuta:
+   ```bash
+   docker compose up -d --build
+   ```
+   *(Si usas una versión antigua de Docker, usa `docker-compose up -d --build`)*
+3. **Listo:** La aplicación compilará automáticamente dentro de la imagen Docker y estará lista para usar en unos momentos.
+4. **Para detener la aplicación:**
+   ```bash
+   docker compose down
+   ```
+
+---
+
+### Opción 2: Ejecución Local Manual (IDE o Consola)
+Esta opción es ideal para desarrollo y depuración en tiempo real. Primero configuraremos la base de datos y luego ejecutaremos la aplicación.
+
+#### Paso 1: Levantar la Base de Datos (MySQL)
+Puedes usar una instalación local de MySQL o levantar un contenedor rápido con Docker únicamente para la base de datos:
+
+* **Si usas Docker para la base de datos:** Corre el siguiente comando para iniciar un contenedor de MySQL con las credenciales por defecto:
+  ```bash
+  docker run --name mysql-inventario \
+    -p 3306:3306 \
+    -e MYSQL_ROOT_PASSWORD=root \
+    -e MYSQL_DATABASE=inventario_db \
+    -d mysql:9.7.0
+  ```
+
+* **Si usas MySQL instalado localmente:**
+  1. Conéctate a tu servidor MySQL y crea una base de datos llamada `inventario_db`:
+     ```sql
+     CREATE DATABASE inventario_db;
+     ```
+  2. Si deseas importar el esquema de base de datos manualmente, puedes ejecutar el script SQL ubicado en:
+     [SCRIPTS/inventario_db.sql](file:///c:/Users/darka/OneDrive/Documentos/Desarrollo%20de%20Software/java/inventario/inventario/SCRIPTS/inventario_db.sql)
+     *(Nota: No es obligatorio importarlo de forma manual, ya que Hibernate creará y actualizará las tablas automáticamente al arrancar la aplicación).*
+
+#### Paso 2: Verificar la configuración de credenciales
+Abre el archivo [application.properties](file:///c:/Users/darka/OneDrive/Documentos/Desarrollo%20de%20Software/java/inventario/inventario/src/main/resources/application.properties) y asegúrate de que las credenciales de conexión coincidan con tu servidor MySQL local:
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/inventario_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=root
+```
+
+#### Paso 3: Compilar y Ejecutar la Aplicación
+
+* **Desde el IDE (IntelliJ IDEA / Eclipse):**
+  1. Abre el proyecto en tu IDE como un proyecto Maven.
+  2. Navega al archivo principal en [InventarioApplication.java](file:///c:/Users/darka/OneDrive/Documentos/Desarrollo%20de%20Software/java/inventario/inventario/src/main/java/com/DesTiCastores/inventario/InventarioApplication.java).
+  3. Haz clic derecho y selecciona **Run 'InventarioApplication'** (o presiona el botón verde de "Play").
+
+* **Desde la Consola (Usando Maven Wrapper):**
+  Abre la terminal en la carpeta raíz del proyecto y ejecuta:
+
+  * **En Windows (PowerShell/CMD):**
+    ```powershell
+    .\mvnw.cmd spring-boot:run
+    ```
+  * **En Linux/macOS:**
+    ```bash
+    chmod +x mvnw
+    ./mvnw spring-boot:run
     ```
 
+---
 
+## Credenciales y Datos de Prueba Iniciales
 
-### Correr la aplicación
-Se puedes ejecutar la aplicación desde el IDE haciendo click en boton de play verde que aparece en la parte superior cuando estas en el archivo ```InventarioApplication.java```
+Para facilitar la primera interacción, la aplicación tiene un inicializador automático de datos en [InventarioApplication.java](file:///c:/Users/darka/OneDrive/Documentos/Desarrollo%20de%20Software/java/inventario/inventario/src/main/java/com/DesTiCastores/inventario/InventarioApplication.java).
 
-**En Windows (PowerShell/CMD):**
-```powershell
-./mvnw.cmd spring-boot:run
-```
+Si la base de datos se encuentra vacía al arrancar la aplicación, se crearán por defecto los roles `ADMIN` y `ALMACENISTA`, junto con los siguientes usuarios de prueba:
 
-**En Linux/Mac:**
-```bash
-./mvnw spring-boot:run
-```
+| Nombre | Rol | Correo Electrónico (Usuario) | Contraseña | Estatus |
+| :--- | :--- | :--- | :--- | :--- |
+| **Jefe de Almacén** | `ADMIN` | `admin@empresa.com` | `admin123` | Activo (1) |
+| **Operador de Turno** | `ALMACENISTA` | `operador@empresa.com` | `opera123` | Activo (1) |
 
-### Acceder a la aplicación
-Una vez que la aplicación esté corriendo, abre tu navegador y dirígete a:
-`http://localhost:8080`
+> [!NOTE]
+> Es sumamente recomendable iniciar la aplicación por primera vez con una base de datos vacía (o sin registros previos en las tablas de roles y usuarios) para que se ejecute correctamente la inserción de estos usuarios semilla.
 
-### Nota
-La aplicación al momento de corre crea un usuario administrador y un usuario de tipo almacenista al ejecutarse por primera vez. (es necesario tener la base de datos vacía para que todo salga bien)
-```properties
-Rol rolAdmin = new Rol();
-rolAdmin.setNombreRol("ADMIN");
-rolRepository.save(rolAdmin);
+---
 
-Rol rolAlmacenista = new Rol();
-rolAlmacenista.setNombreRol("ALMACENISTA");
-rolRepository.save(rolAlmacenista);
+##  Acceso a la Aplicación
 
-Usuario admin = new Usuario();
-admin.setNombre("Jefe de Almacén");
-admin.setCorreo("admin@empresa.com");
-admin.setContrasena(passwordEncoder.encode("admin123"));
-admin.setEstatus(1);
-admin.setRol(rolAdmin);
-usuarioRepository.save(admin);
+Una vez que la aplicación esté corriendo, abre tu navegador web de preferencia y accede a:
 
-Usuario almacenista = new Usuario();
-almacenista.setNombre("Operador de Turno");
-almacenista.setCorreo("operador@empresa.com");
-almacenista.setContrasena(passwordEncoder.encode("opera123"));
-almacenista.setEstatus(1);
-almacenista.setRol(rolAlmacenista);
-usuarioRepository.save(almacenista);
-```
+* **Página de Inicio / Login:** [http://localhost:8080](http://localhost:8080)
+
+En la interfaz de inicio de sesión, podrás usar cualquiera de las credenciales mencionadas en la sección anterior para explorar los distintos permisos y paneles del sistema.
