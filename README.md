@@ -113,4 +113,4 @@ Una vez que la aplicación esté corriendo, abre tu navegador web de preferencia
 
 * **Página de Inicio / Login:** [http://localhost:8080](http://localhost:8080)
 
-En la interfaz de inicio de sesión, podrás usar cualquiera de las credenciales mencionadas en la sección anterior para explorar los distintos permisos y paneles del sistema.
+En la interfaz de inicio de sesión, podrás usar cualquiera de las credenciales mencionadas en la sección anterior para explorar los distintos permisos y paneles del sistema
